@@ -1,5 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 
@@ -10,12 +11,19 @@ public class JwtService
     private readonly SymmetricSecurityKey _accessKey;
     private readonly SymmetricSecurityKey _refreshKey;
 
-    public JwtService()
+    public JwtService(ILogger<JwtService> logger)
     {
-        _accessKey = Key(Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
-            ?? "dev-jwt-secret-change-me-please-32chars");
-        _refreshKey = Key(Environment.GetEnvironmentVariable("REFRESH_JWT_SECRET_KEY")
-            ?? "dev-refresh-secret-change-me-32chars!");
+        _accessKey = Key(Secret("JWT_SECRET_KEY", logger));
+        _refreshKey = Key(Secret("REFRESH_JWT_SECRET_KEY", logger));
+    }
+
+    // Random per process when unset, so there is no public default to sign tokens with.
+    private static string Secret(string name, ILogger logger)
+    {
+        var value = Environment.GetEnvironmentVariable(name);
+        if (!string.IsNullOrWhiteSpace(value)) return value;
+        logger.LogWarning("{Name} is not set; using a random one until restart", name);
+        return RandomNumberGenerator.GetHexString(64);
     }
 
     private static SymmetricSecurityKey Key(string secret) =>
