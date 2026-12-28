@@ -14,7 +14,7 @@ dotnet test                            # (no test project yet)
 
 SQLite `BackendASP.NET/db.sqlite` auto-creates (`EnsureCreated`; delete for a reset —
 EF does not migrate schema changes on an existing file). JWT secrets:
-`JWT_SECRET_KEY` / `REFRESH_JWT_SECRET_KEY` env (dev defaults exist).
+`JWT_SECRET_KEY` / `REFRESH_JWT_SECRET_KEY` env (random until restart when unset).
 
 ## Structure
 
